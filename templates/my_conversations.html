@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}My Conversations - SVU Lost & Found Items Handling System{% endblock %}
+
+{% block content %}
+<div class="container fade-in">
+    <h2 class="mb-4"><i class="fas fa-comments me-2"></i>My Conversations</h2>
+
+    {% if conversations %}
+    <div class="list-group">
+        {% for convo in conversations %}
+        <a href="{{ url_for('chat', conversation_id=convo.id) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-1">Conversation about: {{ convo.item_name }}</h5>
+                <small class="text-muted">Participants: {{ convo.user1_name }} and {{ convo.user2_name }}</small>
+            </div>
+            <span class="badge bg-primary rounded-pill">View Chat</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info" role="alert">
+        <i class="fas fa-info-circle me-2"></i>You don't have any active conversations yet.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

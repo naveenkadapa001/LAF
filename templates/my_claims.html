@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}My Claims - SVU Lost & Found Items Handling System{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <h2 class="mb-4">
+        <i class="fas fa-clipboard-list me-2"></i>My Claims
+    </h2>
+    
+    {% if claims %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Type</th>
+                    <th>Image</th>
+                    <th>Claim Date</th>
+                    <th>Status</th>
+                    <th>Collection Location</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for claim in claims %}
+                <tr>
+                    <td>{{ claim.item_name }}</td>
+                    <td><span class="badge badge-{{ claim.item_type }}">{{ claim.item_type.upper() }}</span></td>
+                    <td>
+                        {% if claim.image %}
+                        <img src="{{ url_for('uploaded_file', filename=claim.image) }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;" alt="{{ claim.item_name }}">
+                        {% else %}
+                        <i class="fas fa-image text-muted"></i>
+                        {% endif %}
+                    </td>
+                    <td>{{ claim.created_at[:10] }}</td>
+                    <td><span class="badge badge-{{ claim.status }}">{{ claim.status }}</span></td>
+                    <td>
+                        {% if claim.status == 'approved' and claim.collection_location %}
+                            {{ claim.collection_location }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('item_detail', item_id=claim.item_id) }}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-eye me-1"></i>View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+        <p class="text-muted">You haven't made any claims yet.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">
+            <i class="fas fa-search me-2"></i>Browse Items
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,135 @@
+Build a full-stack Lost & Found Web Portal using Python Flask, SQLite3 database, and Jinja2 templates.
+
+✅ Project Requirements:
+- Use Flask as backend
+- Use SQLite3 for database
+- Use Jinja templates for rendering HTML
+- Maintain clean folder structure:
+  - /static (for CSS, JS, Images)
+  - /templates (for HTML files)
+  - app.py (main Flask app)
+  - database.db (SQLite file)
+  - /uploads (for uploaded images)
+
+---
+
+## 🧑‍💻 USER FEATURES
+1. **User Registration & Login**
+   - Secure login & registration using hashed passwords.
+   - Store user details in a `users` table (id, name, email, password, role).
+   - Implement session-based authentication.
+
+2. **Profile Management**
+   - Users can view and edit their profile details.
+   - Display user's total posts and claims.
+
+3. **Post Lost/Found Items**
+   - Form fields: item_name, description, image (upload), location, date, category (e.g., electronics, ID cards, accessories, books, others), type (lost/found).
+   - Store in `items` table.
+
+4. **Browse Items**
+   - Public page to display all posts.
+   - Include search bar and filters (by category, location, date range, lost/found type).
+
+5. **Item Details Page**
+   - Clicking an item shows full details with image.
+   - Include a button for logged-in users to “Claim” the item.
+
+6. **Claim Management (User Side)**
+   - Users can submit claim requests.
+   - Each claim stores (claim_id, user_id, item_id, status: pending/approved/rejected).
+
+7. **My Claims Page**
+   - Displays all user claims with statuses.
+
+8. **Branding**
+   - Add a logo and portal title visible on every page (e.g., “SVU Lost & Found Portal”).
+
+---
+
+## 🛡️ ADMIN FEATURES
+1. **Admin Login**
+   - Separate admin access via `role='admin'` in users table.
+   - Admin dashboard with navigation to manage all modules.
+
+2. **User Management**
+   - View all users.
+   - Promote/demote users as admin.
+   - Option to deactivate users.
+
+3. **Post Management**
+   - View all lost/found posts.
+   - Approve/remove inappropriate posts.
+
+4. **Claim Management**
+   - View pending claims.
+   - Approve or reject them (status updates reflected for users).
+
+5. **Reports & Analytics**
+   - Dashboard showing:
+     - Total users
+     - Total posts (lost/found)
+     - Total claims
+     - Approved vs. pending claims
+
+---
+
+## 🌐 GENERAL FEATURES
+1. **Responsive Design**
+   - Mobile-friendly layout using Bootstrap or CSS Grid.
+   - Works across desktop, tablet, and mobile.
+
+2. **Navigation Bar**
+   - Links: Home | Browse | Post Item | My Claims | Admin | Logout
+
+3. **Animated UI**
+   - Smooth transitions, hover effects, and light animations.
+
+4. **Search & Filter**
+   - Filters by keyword, category, date range, and location.
+
+5. **Database Integration**
+   - SQLite3 database with tables:
+     - `users` (id, name, email, password, role)
+     - `items` (id, user_id, name, desc, image, date, location, category, type)
+     - `claims` (id, item_id, user_id, status, date)
+     - `logs` (optional: for analytics)
+
+6. **Advanced Filters**
+   - Search by category, date range, or building/campus location.
+
+---
+
+## 🎨 EXTRA REQUIREMENTS
+- Use Jinja templating with Bootstrap styling.
+- Store uploaded images in `/uploads` folder.
+- Include basic validation messages (flash messages).
+- Home page: short intro + latest lost/found items.
+- Use `@login_required` decorator to protect routes.
+- Create sample seed data for testing.
+
+---
+
+## 🧭 Example Routes:
+- `/` → Home page
+- `/register`, `/login`, `/logout`
+- `/profile`
+- `/post_item`
+- `/browse`
+- `/item/<int:item_id>`
+- `/claim/<int:item_id>`
+- `/my_claims`
+- `/admin` (dashboard)
+- `/admin/users`, `/admin/posts`, `/admin/claims`, `/admin/reports`
+
+---
+
+## 💾 Expected Output
+A fully functional Flask app that:
+- Runs locally on Replit
+- Creates `database.db` automatically on first run
+- Allows full CRUD operations for items, users, and claims
+- Has role-based access (User/Admin)
+- Includes clean UI templates for all pages
+
+Use comments in code to explain each section clearly.

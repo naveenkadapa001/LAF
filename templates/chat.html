@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Chat with {{ 'You' if current_user.id == conversation.user1_id else conversation.user1_name }} and {{ 'You' if current_user.id == conversation.user2_id else conversation.user2_name }} about {{ conversation.item_name }}{% endblock %}
+
+{% block content %}
+<div class="container fade-in">
+    <h2 class="mb-4"><i class="fas fa-comments me-2"></i>Chat about: {{ conversation.item_name }}</h2>
+    <a href="{{ url_for('my_conversations') }}" class="btn btn-outline-secondary mb-3">
+        <i class="fas fa-arrow-left me-2"></i>Back to Conversations
+    </a>
+
+    <div class="card mb-4 chat-window">
+        <div class="card-body chat-messages" id="chatMessages">
+            {% for message in messages %}
+                <div class="d-flex {% if message.sender_id == current_user.id %}justify-content-end{% else %}justify-content-start{% endif %} mb-2">
+                    <div class="card {% if message.sender_id == current_user.id %}bg-primary text-white{% else %}bg-light{% endif %} message-bubble">
+                        <div class="card-body p-2">
+                            <small class="message-sender">{{ 'You' if message.sender_id == current_user.id else message.sender_name }}</small>
+                            <p class="mb-0">{{ message.message_text }}</p>
+                            <small class="message-timestamp">{{ message.timestamp.strftime('%H:%M') }}</small>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="text-center text-muted">No messages yet. Start the conversation!</div>
+            {% endfor %}
+        </div>
+        <div class="card-footer">
+            <form id="messageForm" class="d-flex">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="conversation_id" value="{{ conversation.id }}">
+                <input type="text" id="messageInput" name="message_text" class="form-control me-2" placeholder="Type your message..." autocomplete="off" required>
+                <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const chatMessages = document.getElementById('chatMessages');
+        chatMessages.scrollTop = chatMessages.scrollHeight; // Scroll to bottom on load
+
+        const messageForm = document.getElementById('messageForm');
+        messageForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const messageInput = document.getElementById('messageInput');
+            const messageText = messageInput.value.trim();
+            const conversationId = messageForm.querySelector('input[name="conversation_id"]').value;
+            const csrfToken = messageForm.querySelector('input[name="csrf_token"]').value;
+
+            if (messageText) {
+                fetch('/api/send_message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        conversation_id: conversationId,
+                        message_text: messageText
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        messageInput.value = '';
+                        // Optionally, append the new message to the chat window immediately
+                        // For now, we'll rely on a refresh or polling for simplicity
+                        fetchMessages(); // Refresh messages after sending
+                    } else {
+                        alert('Error sending message: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Network error or server issue.');
+                });
+            }
+        });
+
+        function fetchMessages() {
+            const conversationId = messageForm.querySelector('input[name="conversation_id"]').value;
+            fetch(`/api/get_messages/${conversationId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const messagesContainer = document.getElementById('chatMessages');
+                        messagesContainer.innerHTML = ''; // Clear existing messages
+                        data.messages.forEach(msg => {
+                            const messageElement = document.createElement('div');
+                            messageElement.classList.add('d-flex', 'mb-2');
+                            if (msg.sender_id == {{ current_user.id }}) {
+                                messageElement.classList.add('justify-content-end');
+                            } else {
+                                messageElement.classList.add('justify-content-start');
+                            }
+                            messageElement.innerHTML = `
+                                <div class="card ${msg.sender_id == {{ current_user.id }} ? 'bg-primary text-white' : 'bg-light'} message-bubble">
+                                    <div class="card-body p-2">
+                                        <small class="message-sender">${msg.sender_id == {{ current_user.id }} ? 'You' : msg.sender_name}</small>
+                                        <p class="mb-0">${msg.message_text}</p>
+                                        <small class="message-timestamp">${new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
+                                    </div>
+                                </div>
+                            `;
+                            messagesContainer.appendChild(messageElement);
+                        });
+                        chatMessages.scrollTop = chatMessages.scrollHeight; // Scroll to bottom after new messages
+                    }
+                })
+                .catch(error => console.error('Error fetching messages:', error));
+        }
+
+        // Poll for new messages every 5 seconds
+        setInterval(fetchMessages, 5000);
+    });
+</script>
+{% endblock %}

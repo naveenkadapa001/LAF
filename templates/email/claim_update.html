@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Claim Status Update</title>
+</head>
+<body>
+    <p>Hello {{ user.name }},</p>
+    <p>This is an update regarding your claim for the item: <strong>{{ item.name }}</strong>.</p>
+    <p>Your claim status has been updated to: <strong>{{ status.title() }}</strong>.</p>
+
+    {% if status == 'approved' %}
+    <p>The item is ready for collection. Please visit the AD Building to retrieve it.</p>
+    {% elif status == 'rejected' %}
+    <p>Unfortunately, your claim has been rejected. If you believe this is an error, please contact the administration.</p>
+    {% endif %}
+
+    <p>Thank you,</p>
+    <p>SVU Lost & Found Team</p>
+</body>
+</html>

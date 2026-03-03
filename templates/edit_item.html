@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Item - SVU Lost & Found Items Handling System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center fade-in">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title mb-4">
+                    <i class="fas fa-edit me-2"></i>Edit Item
+                </h3>
+                
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Item Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ item.name }}" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="type" class="form-label">Type *</label>
+                            <select class="form-select" id="type" name="type" required>
+                                <option value="">Select Type</option>
+                                <option value="lost" {% if item.type == 'lost' %}selected{% endif %}>Lost</option>
+                                <option value="found" {% if item.type == 'found' %}selected{% endif %}>Found</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description *</label>
+                        <textarea class="form-control" id="description" name="description" rows="4" required>{{ item.description }}</textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="category" class="form-label">Category *</label>
+                            <select class="form-select" id="category" name="category" required>
+                                <option value="">Select Category</option>
+                                <option value="electronics" {% if item.category == 'electronics' %}selected{% endif %}>Electronics</option>
+                                <option value="id_cards" {% if item.category == 'id_cards' %}selected{% endif %}>ID Cards</option>
+                                <option value="accessories" {% if item.category == 'accessories' %}selected{% endif %}>Accessories</option>
+                                <option value="books" {% if item.category == 'books' %}selected{% endif %}>Books</option>
+                                <option value="clothing" {% if item.category == 'clothing' %}selected{% endif %}>Clothing</option>
+                                <option value="keys" {% if item.category == 'keys' %}selected{% endif %}>Keys</option>
+                                <option value="others" {% if item.category == 'others' %}selected{% endif %}>Others</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="date" class="form-label">Date *</label>
+                            <input type="date" class="form-control" id="date" name="date" value="{{ item.date }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="location" class="form-label">Location *</label>
+                        <input type="text" class="form-control" id="location" name="location" value="{{ item.location }}" placeholder="e.g., Library, Cafeteria, Building A" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="images" class="form-label">Upload New Images (Optional)</label>
+                        <input type="file" class="form-control" id="images" name="images" accept="image/*" multiple>
+                        <small class="text-muted">Accepted formats: PNG, JPG, JPEG, GIF (Max 16MB per file)</small>
+                    </div>
+
+                    {% if item_images %}
+                        <div class="mb-3">
+                            <label class="form-label">Existing Images:</label>
+                            <div class="row">
+                                {% for img in item_images %}
+                                <div class="col-4 col-md-3 mb-3">
+                                    <img src="{{ url_for('uploaded_file', filename=img.filename) }}" alt="Item Image" class="img-fluid rounded">
+                                    <!-- Optionally add a delete button here -->
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Save Changes
+                        </button>
+                        <a href="{{ url_for('item_detail', item_id=item.id) }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
