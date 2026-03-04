@@ -26,8 +26,8 @@ The application supports posting items with detailed descriptions, images, locat
 - ✅ Added feature cards section (Quick Reporting, Items, Admin Verified, My Claims)
 
 **Test Accounts:**
-- Admin: `admin@svu.edu` / `admin123`
-- User: `john@svu.edu` / `user123`
+- Admin: `kadapa@svu.edu` / `kadapa123`
+- User: `bobby@svu.edu` / `bobby123`
 - User: `sarah@svu.edu` / `user123`
 
 ## User Preferences
